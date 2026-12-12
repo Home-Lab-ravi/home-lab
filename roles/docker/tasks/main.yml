@@ -46,3 +46,4 @@
     name: docker
     state: started
     enabled: true
+  when: not (ansible_check_mode and docker_repo is changed)

@@ -34,3 +34,4 @@
     name: tailscaled
     state: started
     enabled: true
+  when: not (ansible_check_mode and tailscale_repo is changed)
