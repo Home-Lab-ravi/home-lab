@@ -1,0 +1,18 @@
+#!/bin/sh
+# {{ ansible_managed }}
+# drops traffic from isolated docker networks to private ranges.
+# DOCKER-USER runs before docker's own rules and docker never flushes it
+set -eu
+
+chain=HOMELAB-ISOLATION
+
+iptables -N "$chain" 2>/dev/null || iptables -F "$chain"
+{% for src in docker_isolation_subnets %}
+# same network, e.g. lidarr -> qbittorrent
+iptables -A "$chain" -s {{ src }} -d {{ src }} -j RETURN
+{% for dst in docker_isolation_blocked %}
+iptables -A "$chain" -s {{ src }} -d {{ dst }} -j DROP
+{% endfor %}
+{% endfor %}
+
+iptables -C DOCKER-USER -j "$chain" 2>/dev/null || iptables -I DOCKER-USER -j "$chain"

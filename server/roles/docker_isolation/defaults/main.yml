@@ -1,0 +1,13 @@
+# docker networks that may only talk to the internet, see music/compose.yml
+docker_isolation_subnets:
+  - 10.200.10.0/24
+  - 10.200.11.0/24
+
+# lan, tailnet, other docker networks, link-local, multicast
+docker_isolation_blocked:
+  - 10.0.0.0/8
+  - 172.16.0.0/12
+  - 192.168.0.0/16
+  - 100.64.0.0/10
+  - 169.254.0.0/16
+  - 224.0.0.0/4

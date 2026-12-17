@@ -1,0 +1,25 @@
+- name: Install the isolation script
+  ansible.builtin.template:
+    src: docker-isolation.sh.j2
+    dest: /usr/local/sbin/docker-isolation
+    owner: root
+    group: root
+    mode: "0755"
+  notify: Restart docker-isolation
+
+- name: Install the isolation service
+  ansible.builtin.copy:
+    src: docker-isolation.service
+    dest: /etc/systemd/system/docker-isolation.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart docker-isolation
+
+- name: Start the isolation service
+  ansible.builtin.systemd_service:
+    name: docker-isolation
+    state: started
+    enabled: true
+    daemon_reload: true
+  when: not ansible_check_mode

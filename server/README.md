@@ -3,13 +3,14 @@
 Sets up the Ubuntu Server 24.04 laptop. The salon stack and the services in
 this repo run on it.
 
-| Role           | What it does                                                            |
-| -------------- | ----------------------------------------------------------------------- |
-| `hardening`    | ssh keys only, ufw, fail2ban, automatic updates, `deploy` user          |
-| `laptop`       | stays on with the lid closed, limits battery charge                     |
-| `tailscale`    | installs Tailscale for admin access                                     |
-| `docker`       | Docker Engine and Compose, published ports only on 127.0.0.1 by default |
-| `deploy_tools` | cosign, sops and age, pinned by checksum                                |
+| Role               | What it does                                                            |
+| ------------------ | ----------------------------------------------------------------------- |
+| `hardening`        | ssh keys only, ufw, fail2ban, automatic updates, `deploy` user          |
+| `laptop`           | stays on with the lid closed, limits battery charge                     |
+| `tailscale`        | installs Tailscale for admin access                                     |
+| `docker`           | Docker Engine and Compose, published ports only on 127.0.0.1 by default |
+| `docker_isolation` | blocks the music networks from the lan, tailnet and other containers    |
+| `deploy_tools`     | cosign, sops and age, pinned by checksum                                |
 
 ## By hand first
 

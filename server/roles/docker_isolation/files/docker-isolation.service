@@ -1,0 +1,14 @@
+[Unit]
+Description=Block isolated docker networks from private ranges
+After=docker.service
+Requires=docker.service
+# rerun when docker restarts
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/docker-isolation
+
+[Install]
+WantedBy=docker.service

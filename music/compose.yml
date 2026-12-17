@@ -16,6 +16,8 @@ x-lsio: &lsio
   cap_add: [CHOWN, SETUID, SETGID, DAC_OVERRIDE]
   security_opt: [no-new-privileges:true]
   pids_limit: 200
+  # the lan resolver is blocked, see server/roles/docker_isolation
+  dns: &dns [1.1.1.1, 9.9.9.9]
   environment:
     PUID: "1000"
     PGID: "1000"
@@ -44,6 +46,7 @@ services:
       # image makes /data as root, a named volume would be too
       - /var/lib/music/navidrome:/data
       - /srv/music/library:/music:ro
+    dns: *dns
     networks: [stream]
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4533/ping"]
