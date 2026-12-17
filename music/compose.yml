@@ -33,9 +33,10 @@ services:
     tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
-    mem_limit: 256m
+    # one ffmpeg per song, amperfy fetches a whole album at once
+    mem_limit: 512m
     cpus: 1.0
-    pids_limit: 100
+    pids_limit: 512
     ports:
       # tailscale serve in front, nothing public
       - 127.0.0.1:4533:4533
