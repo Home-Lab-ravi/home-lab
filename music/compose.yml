@@ -25,7 +25,8 @@ services:
       ND_LOGLEVEL: info
       ND_ENABLEINSIGHTSCOLLECTOR: "false"
     volumes:
-      - navidrome:/data
+      # image makes /data as root, a named volume would be too
+      - /var/lib/music/navidrome:/data
       - /srv/music/library:/music:ro
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4533/ping"]
@@ -59,5 +60,4 @@ services:
 
 # app state stays on /, music on the LV
 volumes:
-  navidrome:
   lidarr:

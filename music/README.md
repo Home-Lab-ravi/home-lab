@@ -26,6 +26,7 @@ differs):
 ```bash
 sudo mkdir -p /srv/music/{library,downloads,inbox}
 sudo chown -R 1000:1000 /srv/music
+sudo install -d -o 1000 -g 1000 /var/lib/music/navidrome
 ```
 
 ## Start
