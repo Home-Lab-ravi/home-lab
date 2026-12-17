@@ -58,6 +58,57 @@ services:
       timeout: 3s
       retries: 3
 
+  # no vpn: peers see the home ip
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:5.3.1@sha256:28815c59056685ecaa8a5daa56c632912093f834268f29763bb51c48600167fc
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    mem_limit: 384m
+    cpus: 1.0
+    pids_limit: 200
+    ports:
+      # web ui only, the torrent port isn't published or forwarded
+      - 127.0.0.1:8090:8090
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      UMASK: "002"
+      TZ: Asia/Kathmandu
+      WEBUI_PORT: "8090"
+    volumes:
+      - qbittorrent:/config
+      # same path as in lidarr, so no remote path mapping
+      - /srv/music/downloads:/srv/music/downloads
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8090"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:3.1.0.5799-ls173@sha256:1aa1afd6c10534389d0659d61108d9a5a983dff0e7e03e39c93b53a64c2df0e0
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 200
+    ports:
+      - 127.0.0.1:9696:9696
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      UMASK: "002"
+      TZ: Asia/Kathmandu
+    volumes:
+      - prowlarr:/config
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9696/ping"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
 # app state stays on /, music on the LV
 volumes:
   lidarr:
+  qbittorrent:
+  prowlarr:

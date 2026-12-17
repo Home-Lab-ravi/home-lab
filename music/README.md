@@ -1,12 +1,15 @@
 # Music
 
-Navidrome streams the library, Lidarr organizes it. Phones and laptops reach
-them over Tailscale only, nothing is public.
+Navidrome streams the library, Lidarr organizes it, Prowlarr finds releases
+and qBittorrent downloads them. Everything is reached over Tailscale only,
+nothing is public.
 
-| Service   | Port (localhost) | Tailscale URL                          |
-| --------- | ---------------- | -------------------------------------- |
-| navidrome | 4533             | `https://<host>.<tailnet>.ts.net`      |
-| lidarr    | 8686             | `https://<host>.<tailnet>.ts.net:8686` |
+| Service     | Port (localhost) | Tailscale URL                          |
+| ----------- | ---------------- | -------------------------------------- |
+| navidrome   | 4533             | `https://<host>.<tailnet>.ts.net`      |
+| lidarr      | 8686             | `https://<host>.<tailnet>.ts.net:8686` |
+| qbittorrent | 8090             | `https://<host>.<tailnet>.ts.net:8090` |
+| prowlarr    | 9696             | `https://<host>.<tailnet>.ts.net:9696` |
 
 ## Storage
 
@@ -43,6 +46,8 @@ docker compose ps
 ```bash
 sudo tailscale serve --bg --https=443 http://127.0.0.1:4533
 sudo tailscale serve --bg --https=8686 http://127.0.0.1:8686
+sudo tailscale serve --bg --https=8090 http://127.0.0.1:8090
+sudo tailscale serve --bg --https=9696 http://127.0.0.1:9696
 sudo tailscale serve status
 ```
 
@@ -53,6 +58,30 @@ sudo tailscale serve status
 - Lidarr: Settings > Authentication > Forms, root folder `/srv/music/library`,
   quality profile lossy (MP3 320 / AAC), the LV is small.
 - iPhone: Amperfy, server = the Navidrome URL, mark albums for offline.
+
+## Downloads
+
+There is no VPN, so torrent peers see the home IP. qBittorrent only connects
+out: its torrent port isn't published, and nothing is forwarded on the router.
+
+qBittorrent, first login with the temporary password from
+`docker compose logs qbittorrent`, then in Options:
+
+- Web UI: new username and password, bypass auth for localhost off,
+  clickjacking and CSRF protection on
+- Connection: UPnP / NAT-PMP off
+- BitTorrent: encryption allowed, seeding limit ratio 1.0, then remove torrent
+  and its files (lidarr hardlinks into the library, so that copy stays)
+- Speed: upload limit, e.g. 1 MiB/s
+- Downloads: default save path `/srv/music/downloads`
+
+Prowlarr: Settings > General > Authentication Forms. Add indexers, then
+Settings > Apps > Lidarr, server `http://lidarr:8686`, prowlarr server
+`http://prowlarr:9696`, API key from Lidarr > Settings > General.
+
+Lidarr: Settings > Download Clients > qBittorrent, host `qbittorrent`, port
+8090, category `lidarr`. Settings > Media Management: use hardlinks on, minimum
+free space 2000 MB, since the LV is small.
 
 ## Upgrade
 
