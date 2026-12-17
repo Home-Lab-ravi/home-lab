@@ -10,5 +10,7 @@
       tags: tailscale
     - role: docker
       tags: docker
+    - role: docker_isolation
+      tags: docker_isolation
     - role: deploy_tools
       tags: deploy_tools

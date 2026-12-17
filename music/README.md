@@ -94,7 +94,9 @@ free space 2000 MB, since the LV is small.
   DAC_OVERRIDE, which s6 needs to drop to uid 1000
 - memory, cpu and pid limits on every container
 
-Not covered yet: containers can still reach the LAN and the tailnet.
+- the host drops anything from these networks to private ranges (lan,
+  tailnet, other docker networks), see `server/roles/docker_isolation`. dns
+  goes to 1.1.1.1 / 9.9.9.9 because the lan resolver is blocked too
 
 ## Upgrade
 
