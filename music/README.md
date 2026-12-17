@@ -3,9 +3,9 @@
 Navidrome streams the library, Lidarr organizes it. Phones and laptops reach
 them over Tailscale only, nothing is public.
 
-| Service   | Port (localhost) | Tailscale URL                    |
-| --------- | ---------------- | -------------------------------- |
-| navidrome | 4533             | `https://<host>.<tailnet>.ts.net` |
+| Service   | Port (localhost) | Tailscale URL                          |
+| --------- | ---------------- | -------------------------------------- |
+| navidrome | 4533             | `https://<host>.<tailnet>.ts.net`      |
 | lidarr    | 8686             | `https://<host>.<tailnet>.ts.net:8686` |
 
 ## Storage
