@@ -1,0 +1,45 @@
+http:
+  routers:
+    navidrome:
+      rule: Host(`music.ravithapa.com`)
+      entryPoints: [websecure]
+      middlewares: [secure]
+      service: navidrome
+    lidarr:
+      rule: Host(`lidarr.ravithapa.com`)
+      entryPoints: [websecure]
+      middlewares: [secure]
+      service: lidarr
+    prowlarr:
+      rule: Host(`prowlarr.ravithapa.com`)
+      entryPoints: [websecure]
+      middlewares: [secure]
+      service: prowlarr
+    qbittorrent:
+      rule: Host(`qbittorrent.ravithapa.com`)
+      entryPoints: [websecure]
+      middlewares: [secure]
+      service: qbittorrent
+
+  middlewares:
+    secure:
+      headers:
+        # per host, no includeSubDomains
+        stsSeconds: 31536000
+        contentTypeNosniff: true
+        frameDeny: true
+        referrerPolicy: same-origin
+
+  services:
+    navidrome:
+      loadBalancer:
+        servers: [{ url: http://127.0.0.1:4533 }]
+    lidarr:
+      loadBalancer:
+        servers: [{ url: http://127.0.0.1:8686 }]
+    prowlarr:
+      loadBalancer:
+        servers: [{ url: http://127.0.0.1:9696 }]
+    qbittorrent:
+      loadBalancer:
+        servers: [{ url: http://127.0.0.1:8090 }]

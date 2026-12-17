@@ -1,0 +1,34 @@
+name: proxy
+
+services:
+  traefik:
+    image: traefik:v3.8.2@sha256:941d9c397e4e3a22376d0c7d188c441375f42ff6314330a67ab9ea5a21c32968
+    restart: unless-stopped
+    # host network so it can reach the apps on 127.0.0.1, it only listens there too.
+    # file provider, no docker socket
+    network_mode: host
+    user: "10002:10002"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 100
+    environment:
+      CF_DNS_API_TOKEN_FILE: /run/secrets/cloudflare_dns_token
+    secrets: [cloudflare_dns_token]
+    volumes:
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./dynamic.yml:/etc/traefik/dynamic.yml:ro
+      # acme.json, the wildcard cert
+      - /var/lib/proxy:/data
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+secrets:
+  cloudflare_dns_token:
+    # dns edit on ravithapa.com only, not in git
+    file: /etc/homelab/cloudflare-dns-token

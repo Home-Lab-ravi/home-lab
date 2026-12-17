@@ -114,3 +114,21 @@ data "cloudflare_zero_trust_tunnel_cloudflared_token" "homelab" {
   account_id = data.cloudflare_zone.this.account.id
   tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.homelab.id
 }
+
+# private apps: public names, but they point at the tailnet ip, so only
+# tailnet devices can connect. not proxied, cloudflare can't reach 100.x
+locals {
+  private_hosts = ["music", "lidarr", "prowlarr", "qbittorrent"]
+}
+
+resource "cloudflare_dns_record" "private" {
+  for_each = toset(local.private_hosts)
+
+  zone_id = data.cloudflare_zone.this.zone_id
+  name    = "${each.key}.${local.domain}"
+  type    = "A"
+  content = var.tailnet_ip
+  proxied = false
+  ttl     = 1
+  comment = "tailnet only, see proxy/"
+}
