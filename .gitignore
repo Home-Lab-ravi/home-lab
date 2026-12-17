@@ -5,3 +5,10 @@
 # ansible collections
 .collections/
 .ansible/
+
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json

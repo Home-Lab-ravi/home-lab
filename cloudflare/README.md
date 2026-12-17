@@ -3,7 +3,7 @@
 Tunnel, DNS and redirects for ravithapa.com and salon.ravithapa.com. The
 tunnel connects out from the server, so no ports are open at home.
 
-Runs on the server as root, in `/opt/salon/infra/cloudflare`. The state is in
+Runs on the server as root, in `/opt/homelab/cloudflare`. The state is in
 `/etc/salon/terraform` and holds the tunnel token, so keep it private.
 
 ```bash
