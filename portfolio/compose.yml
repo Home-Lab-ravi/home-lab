@@ -1,0 +1,26 @@
+name: portfolio
+
+services:
+  portfolio:
+    # c03bfb1
+    image: ghcr.io/travi107/ravithapa.com@sha256:7a0b204ec8f2de969fbecc484b80d55bc8965902d734302816c9ea8cece36f3f
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 64m
+    pids_limit: 50
+    stop_grace_period: 15s
+    networks: [edge]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+networks:
+  # from ../compose, cloudflared is in there
+  edge:
+    name: salon_edge
+    external: true
