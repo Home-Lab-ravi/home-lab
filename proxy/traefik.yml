@@ -1,0 +1,46 @@
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false
+
+# tailscale serve forwards tailnet :80 and :443 here as plain tcp
+entryPoints:
+  web:
+    address: 127.0.0.1:8081
+    # the arr apps redirect to http:// since they only trust forwarded
+    # headers from their own loopback, this sends them back to https
+    http:
+      redirections:
+        entryPoint:
+          to: ":443"
+          scheme: https
+          permanent: true
+  websecure:
+    address: 127.0.0.1:8443
+    http:
+      tls:
+        certResolver: letsencrypt
+        domains:
+          # one wildcard, so the app names stay out of the ct logs
+          - main: "*.ravithapa.com"
+  ping:
+    address: 127.0.0.1:8082
+
+ping:
+  entryPoint: ping
+
+providers:
+  file:
+    filename: /etc/traefik/dynamic.yml
+
+certificatesResolvers:
+  letsencrypt:
+    acme:
+      storage: /data/acme.json
+      # dns-01, the names only resolve inside the tailnet
+      dnsChallenge:
+        provider: cloudflare
+        resolvers: ["1.1.1.1:53", "9.9.9.9:53"]
+
+log:
+  level: INFO
+accessLog: {}

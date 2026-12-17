@@ -2,14 +2,14 @@
 
 Navidrome streams the library, Lidarr organizes it, Prowlarr finds releases
 and qBittorrent downloads them. Everything is reached over Tailscale only,
-nothing is public.
+through the [proxy](../proxy), nothing is public.
 
-| Service     | Port (localhost) | Tailscale URL                          |
-| ----------- | ---------------- | -------------------------------------- |
-| navidrome   | 4533             | `https://<host>.<tailnet>.ts.net`      |
-| lidarr      | 8686             | `https://<host>.<tailnet>.ts.net:8686` |
-| qbittorrent | 8090             | `https://<host>.<tailnet>.ts.net:8090` |
-| prowlarr    | 9696             | `https://<host>.<tailnet>.ts.net:9696` |
+| Service     | Port (localhost) | URL                                 |
+| ----------- | ---------------- | ----------------------------------- |
+| navidrome   | 4533             | `https://music.ravithapa.com`       |
+| lidarr      | 8686             | `https://lidarr.ravithapa.com`      |
+| qbittorrent | 8090             | `https://qbittorrent.ravithapa.com` |
+| prowlarr    | 9696             | `https://prowlarr.ravithapa.com`    |
 
 ## Storage
 
@@ -39,16 +39,6 @@ In `/opt/homelab/music`:
 ```bash
 docker compose up -d
 docker compose ps
-```
-
-## Tailscale
-
-```bash
-sudo tailscale serve --bg --https=443 http://127.0.0.1:4533
-sudo tailscale serve --bg --https=8686 http://127.0.0.1:8686
-sudo tailscale serve --bg --https=8090 http://127.0.0.1:8090
-sudo tailscale serve --bg --https=9696 http://127.0.0.1:9696
-sudo tailscale serve status
 ```
 
 ## First run
