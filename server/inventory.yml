@@ -1,0 +1,4 @@
+# ip is in ~/.ssh/config
+all:
+  hosts:
+    homelab:

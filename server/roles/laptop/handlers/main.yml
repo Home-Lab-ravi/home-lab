@@ -1,0 +1,8 @@
+- name: Reload logind
+  ansible.builtin.systemd_service:
+    name: systemd-logind
+    state: reloaded
+
+- name: Apply battery limit
+  ansible.builtin.command: systemd-tmpfiles --create /etc/tmpfiles.d/battery.conf
+  changed_when: true

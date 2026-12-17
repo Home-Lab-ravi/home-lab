@@ -1,0 +1,25 @@
+- name: Create the logind drop-in folder
+  ansible.builtin.file:
+    path: /etc/systemd/logind.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Keep running with the lid closed
+  ansible.builtin.copy:
+    src: lid.conf
+    dest: /etc/systemd/logind.conf.d/lid.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload logind
+
+- name: Limit battery charge
+  ansible.builtin.copy:
+    src: battery.conf
+    dest: /etc/tmpfiles.d/battery.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Apply battery limit
