@@ -1,0 +1,54 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Kathmandu
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"
+
+  - package-ecosystem: pip
+    directory: /server
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Kathmandu
+    cooldown:
+      default-days: 7
+    groups:
+      ansible:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: docker-compose
+    directories: ["/music", "/portfolio"]
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Kathmandu
+    cooldown:
+      default-days: 7
+    ignore:
+      # digest only, bumped by hand
+      - dependency-name: "travi107/*"
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: terraform
+    directory: /cloudflare
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Kathmandu
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps)"
