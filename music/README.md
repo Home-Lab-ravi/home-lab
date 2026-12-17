@@ -1,0 +1,58 @@
+# Music
+
+Navidrome streams the library, Lidarr organizes it. Phones and laptops reach
+them over Tailscale only, nothing is public.
+
+| Service   | Port (localhost) | Tailscale URL                    |
+| --------- | ---------------- | -------------------------------- |
+| navidrome | 4533             | `https://<host>.<tailnet>.ts.net` |
+| lidarr    | 8686             | `https://<host>.<tailnet>.ts.net:8686` |
+
+## Storage
+
+`/srv/music` is a 30G LV (`ubuntu-vg/music`, ext4, in fstab):
+
+```bash
+sudo lvcreate -n music -L 30G ubuntu-vg
+sudo mkfs.ext4 -L music /dev/ubuntu-vg/music
+sudo mkdir -p /srv/music
+echo '/dev/mapper/ubuntu--vg-music /srv/music ext4 defaults,noatime 0 2' | sudo tee -a /etc/fstab
+sudo systemctl daemon-reload && sudo mount -a
+```
+
+Folders, owned by uid 1000 (check with `id -u`, change `compose.yml` if it
+differs):
+
+```bash
+sudo mkdir -p /srv/music/{library,downloads,inbox}
+sudo chown -R 1000:1000 /srv/music
+```
+
+## Start
+
+In `/opt/homelab/music`:
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+## Tailscale
+
+```bash
+sudo tailscale serve --bg --https=443 http://127.0.0.1:4533
+sudo tailscale serve --bg --https=8686 http://127.0.0.1:8686
+sudo tailscale serve status
+```
+
+## First run
+
+- Navidrome: open the URL, create the admin user, then a normal user for the
+  phone.
+- Lidarr: Settings > Authentication > Forms, root folder `/srv/music/library`,
+  quality profile lossy (MP3 320 / AAC), the LV is small.
+- iPhone: Amperfy, server = the Navidrome URL, mark albums for offline.
+
+## Upgrade
+
+Change the tag and digest in `compose.yml`, then `docker compose up -d`.
