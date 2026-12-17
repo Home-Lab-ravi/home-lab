@@ -1,8 +1,9 @@
 # homelab
 
-Personal services on the homelab server, next to the salon stack. The server
-itself is set up by the Ansible playbook in salon-infra.
+The homelab server and the personal services on it. The salon app and its
+stack are in salon-infra.
 
-| Folder           | What                                  |
-| ---------------- | ------------------------------------- |
-| [music](music)   | Navidrome + Lidarr, over Tailscale    |
+| Folder           | What                                          |
+| ---------------- | --------------------------------------------- |
+| [server](server) | Ansible playbook for the Ubuntu Server laptop |
+| [music](music)   | Navidrome + Lidarr, over Tailscale            |

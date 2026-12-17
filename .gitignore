@@ -1,3 +1,7 @@
 # secrets stay on the server
 *.env
 !*.example.env
+
+# ansible collections
+.collections/
+.ansible/

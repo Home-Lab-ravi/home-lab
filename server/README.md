@@ -1,6 +1,7 @@
 # Homelab server
 
-Sets up the Ubuntu Server 24.04 laptop that runs the app.
+Sets up the Ubuntu Server 24.04 laptop. The salon stack and the services in
+this repo run on it.
 
 | Role           | What it does                                                            |
 | -------------- | ----------------------------------------------------------------------- |
