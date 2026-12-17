@@ -73,6 +73,20 @@ Lidarr: Settings > Download Clients > qBittorrent, host `qbittorrent`, port
 8090, category `lidarr`. Settings > Media Management: use hardlinks on, minimum
 free space 2000 MB, since the LV is small.
 
+## Recommendations
+
+Similar artists, top songs and artist radio work out of the box: navidrome
+asks deezer and listenbrainz (default `ND_AGENTS`). Results only include
+what is already in the library, new music comes in through lidarr.
+
+- scrobbling: each user, Personal settings > Scrobble to ListenBrainz, paste
+  the token from listenbrainz.org/settings
+- daily/weekly playlists from listenbrainz:
+  [listenbrainz-daily-playlist](https://github.com/kgarner7/navidrome-listenbrainz-daily-playlist)
+  plugin, in `/var/lib/music/navidrome/plugins`, then enable it under
+  Plugins in the admin ui
+- last.fm is left out: since 2026-12-01 free api keys only scrobble
+
 ## Isolation
 
 - two networks: `stream` (navidrome) and `arr` (lidarr, prowlarr,
