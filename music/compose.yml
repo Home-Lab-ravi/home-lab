@@ -6,6 +6,22 @@ name: music
 # inbox/     files copied in by hand
 # same filesystem, so lidarr imports are hardlinks/moves, not copies
 
+# isolation: own networks, no docker socket, smallest mounts, caps dropped,
+# limits so a runaway container can't starve the salon stack
+x-lsio: &lsio
+  restart: unless-stopped
+  # s6 starts as root, then drops to PUID
+  cap_drop: [ALL]
+  # tested: without DAC_OVERRIDE qbittorrent cant write its config
+  cap_add: [CHOWN, SETUID, SETGID, DAC_OVERRIDE]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 200
+  environment:
+    PUID: "1000"
+    PGID: "1000"
+    UMASK: "002"
+    TZ: Asia/Kathmandu
+
 services:
   navidrome:
     image: deluan/navidrome:0.65.0@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4
@@ -28,6 +44,7 @@ services:
       # image makes /data as root, a named volume would be too
       - /var/lib/music/navidrome:/data
       - /srv/music/library:/music:ro
+    networks: [stream]
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4533/ping"]
       interval: 30s
@@ -35,20 +52,13 @@ services:
       retries: 3
 
   lidarr:
+    <<: *lsio
     image: lscr.io/linuxserver/lidarr:3.1.6.5079-ls53@sha256:840da67c4cb3994238e3d05002851a0ff8f311eb0a37e622720b1e909ee987c9
-    restart: unless-stopped
-    # linuxserver images start as root and drop to PUID
-    security_opt: [no-new-privileges:true]
     mem_limit: 512m
     cpus: 1.0
-    pids_limit: 200
     ports:
       - 127.0.0.1:8686:8686
-    environment:
-      PUID: "1000"
-      PGID: "1000"
-      UMASK: "002"
-      TZ: Asia/Kathmandu
+    networks: [arr]
     volumes:
       - lidarr:/config
       - /srv/music:/srv/music
@@ -60,12 +70,10 @@ services:
 
   # no vpn: peers see the home ip
   qbittorrent:
+    <<: *lsio
     image: lscr.io/linuxserver/qbittorrent:5.3.1@sha256:28815c59056685ecaa8a5daa56c632912093f834268f29763bb51c48600167fc
-    restart: unless-stopped
-    security_opt: [no-new-privileges:true]
     mem_limit: 384m
     cpus: 1.0
-    pids_limit: 200
     ports:
       # web ui only, the torrent port isn't published or forwarded
       - 127.0.0.1:8090:8090
@@ -75,6 +83,7 @@ services:
       UMASK: "002"
       TZ: Asia/Kathmandu
       WEBUI_PORT: "8090"
+    networks: [arr]
     volumes:
       - qbittorrent:/config
       # same path as in lidarr, so no remote path mapping
@@ -86,19 +95,13 @@ services:
       retries: 3
 
   prowlarr:
+    <<: *lsio
     image: lscr.io/linuxserver/prowlarr:3.1.0.5799-ls173@sha256:1aa1afd6c10534389d0659d61108d9a5a983dff0e7e03e39c93b53a64c2df0e0
-    restart: unless-stopped
-    security_opt: [no-new-privileges:true]
     mem_limit: 256m
     cpus: 0.5
-    pids_limit: 200
     ports:
       - 127.0.0.1:9696:9696
-    environment:
-      PUID: "1000"
-      PGID: "1000"
-      UMASK: "002"
-      TZ: Asia/Kathmandu
+    networks: [arr]
     volumes:
       - prowlarr:/config
     healthcheck:
@@ -106,6 +109,16 @@ services:
       interval: 30s
       timeout: 3s
       retries: 3
+
+# navidrome can't reach the downloaders and the other way round.
+# fixed subnets so host firewall rules can match them
+networks:
+  stream:
+    ipam:
+      config: [{ subnet: 10.200.10.0/24 }]
+  arr:
+    ipam:
+      config: [{ subnet: 10.200.11.0/24 }]
 
 # app state stays on /, music on the LV
 volumes:

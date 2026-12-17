@@ -83,6 +83,19 @@ Lidarr: Settings > Download Clients > qBittorrent, host `qbittorrent`, port
 8090, category `lidarr`. Settings > Media Management: use hardlinks on, minimum
 free space 2000 MB, since the LV is small.
 
+## Isolation
+
+- two networks: `stream` (navidrome) and `arr` (lidarr, prowlarr,
+  qbittorrent). navidrome and the downloaders can't reach each other, and
+  neither can reach the salon networks
+- no docker socket, no host network, nothing published except on 127.0.0.1
+- qbittorrent only mounts `downloads/`, navidrome mounts the library read-only
+- all caps dropped; the linuxserver images keep CHOWN, SETUID, SETGID and
+  DAC_OVERRIDE, which s6 needs to drop to uid 1000
+- memory, cpu and pid limits on every container
+
+Not covered yet: containers can still reach the LAN and the tailnet.
+
 ## Upgrade
 
 Change the tag and digest in `compose.yml`, then `docker compose up -d`.
