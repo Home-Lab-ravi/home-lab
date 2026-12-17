@@ -1,0 +1,14 @@
+- name: Homelab server
+  hosts: homelab
+  become: true
+  roles:
+    - role: hardening
+      tags: hardening
+    - role: laptop
+      tags: laptop
+    - role: tailscale
+      tags: tailscale
+    - role: docker
+      tags: docker
+    - role: deploy_tools
+      tags: deploy_tools

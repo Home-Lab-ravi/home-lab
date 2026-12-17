@@ -1,0 +1,40 @@
+- name: Install age
+  ansible.builtin.apt:
+    name: age
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Download sops
+  ansible.builtin.get_url:
+    url: https://github.com/getsops/sops/releases/download/v{{ deploy_tools_sops_version }}/sops_{{ deploy_tools_sops_version }}_amd64.deb
+    checksum: sha256:{{ deploy_tools_sops_sha256 }}
+    dest: /var/cache/sops_{{ deploy_tools_sops_version }}.deb
+    owner: root
+    group: root
+    mode: "0644"
+    timeout: 60
+  register: deploy_tools_sops
+  until: deploy_tools_sops is succeeded
+  retries: 5
+
+- name: Install sops
+  ansible.builtin.apt:
+    deb: /var/cache/sops_{{ deploy_tools_sops_version }}.deb
+  when: not (ansible_check_mode and deploy_tools_sops is changed)
+
+- name: Add the cosign command
+  ansible.builtin.template:
+    src: cosign.j2
+    dest: /usr/local/bin/cosign
+    owner: root
+    group: root
+    mode: "0755"
+
+# age key goes here, made by hand
+- name: Create the secrets folder
+  ansible.builtin.file:
+    path: /etc/salon
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"

@@ -1,0 +1,4 @@
+# v3.1.6, from the registry since github releases are slow here
+deploy_tools_cosign_image: ghcr.io/sigstore/cosign/cosign@sha256:7d08ec40d6f6fd9ced81a498c367ee6d4dd90d73218f58a791f78661bdbef769
+deploy_tools_sops_version: 3.13.3
+deploy_tools_sops_sha256: 927c45f2ccb5b1c9acb1e80c7befaea0672c721fd3f222697a51e0a7081e3f3b
