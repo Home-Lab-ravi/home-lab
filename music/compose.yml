@@ -33,7 +33,7 @@ services:
     tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
-    # one ffmpeg per song, amperfy fetches a whole album at once
+    # an ffmpeg per stream plus its threads, amperfy prefetches and retries
     mem_limit: 512m
     cpus: 1.0
     pids_limit: 512
